@@ -9,7 +9,10 @@ esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=q=>document.q
 still=matchMedia('(prefers-reduced-motion:reduce)').matches,PG={},SCREENS=[];let Q=new URLSearchParams(),R='home';
 
 /* ---------- داده‌ی نمونه ---------- */
-const DN=[['شنبه',28,'آذر'],['یکشنبه',29,'آذر'],['دوشنبه',30,'آذر'],['سه‌شنبه',1,'دی'],['چهارشنبه',2,'دی'],['پنجشنبه',3,'دی'],['جمعه',4,'دی']],NOW=3;
+/* LAB: نوار آزمایش و آدم‌های نمونه، فقط روی همین کامپیوتر یا با ?lab. بقیه یک اپ واقعی می‌بینند: از ورود، با داده‌ی صفر و تاریخ واقعی. */
+const LAB=(()=>{const q=new URLSearchParams(location.search);return!q.has('user')&&(q.has('lab')||['127.0.0.1','localhost'].includes(location.hostname))})();
+const DDAY=(d,tz)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{weekday:'long',day:'numeric',month:'long',...(tz?{timeZone:tz}:{})}).formatToParts(d).map(x=>[x.type,x.value]));return[p.weekday.replace('پنج‌شنبه','پنجشنبه').replace('یک‌شنبه','یکشنبه').replace('دو‌شنبه','دوشنبه').replace('چهار‌شنبه','چهارشنبه'),+p.day,p.month]};
+const NOW=LAB?3:(new Date().getDay()+1)%7,DN=LAB?[['شنبه',28,'آذر'],['یکشنبه',29,'آذر'],['دوشنبه',30,'آذر'],['سه‌شنبه',1,'دی'],['چهارشنبه',2,'دی'],['پنجشنبه',3,'دی'],['جمعه',4,'دی']]:[0,1,2,3,4,5,6].map(i=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i-NOW);return DDAY(d)});
 /* حرکت: نام، عضله، وسیله، سه قدم، دفعه‌ی قبل */
 const EX={
 squat:{n:'اسکوات با هالتر',m:'پا',e:'هالتر',h:['هالتر رو روی شونه بذار، پاها به عرض شونه.','مثل نشستن روی صندلی پایین برو.','با فشار پاشنه بلند شو.'],p:[100,8]},
@@ -53,13 +56,15 @@ d:{n:'شام',i:'fish',c:'S',a:[
 const DAYS={m:{done:[],w:1,sm:0},n:{done:['b'],w:4,sm:1},e:{done:['b','l'],w:7,sm:2},g:{done:['b','l','w'],w:9,sm:3}};
 
 /* ---------- حافظه: یک جا برای همه‌ی صفحه‌ها ---------- */
-const KEY='morabitam-proto-3',
+const KEY=LAB?'morabitam-proto-3':'morabitam-app-1',
 planOf=()=>({week:['chest','back',null,'leg','sh',null,null].map((s,i)=>({s,d:i<2?1:0})),mode:'',bad:'',swap:{},add:[],menu:{b:0,l:0,d:0},time:'۱۷:۳۰'}),
 dayOf=t=>({...JSON.parse(JSON.stringify(DAYS[t])),co:1,ex:[],hard:'',sleep:t=='m'?5:7,mood:0}),
 seed=()=>({v:1,t:'e',theme:'s',size:0,me:{name:'علی',isNew:0,goal:'قوی‌تر شدن',place:'gym',days:4,streak:12,kg:82.4,kgs:[85.6,85.2,85.3,84.6,84.1,84.2,83.5,83.1,82.9,82.4]},day:dayOf('e'),plan:planOf(),live:null,res:null,log:[],inj:[],
 chat:[],smk:{on:1,max:5,next:'۱۹:۱۰',clean:12,of:13,urge:31,why:['بعد از غذا','استرس']},shop:[],
 set:{tone:0,sound:1,awake:1,rest:1,lang:0},sw:{},mem:null,ppl:null,supp:['کراتین'],habit:['walk'],cheer:[],chal:1,notes:null});
-let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||D.v!=1)D=seed();
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||D.v!=1){D=seed();if(!LAB){Object.assign(D.me,{name:'',isNew:1,streak:0,kg:null,kgs:[]});Object.assign(D,{auto:1,supp:[],habit:[],x_wx:{}});D.smk.on=0;D.day={...D.day,done:[],w:0,sm:0};D.plan.week=D.plan.week.map(()=>({s:null,d:0}))}}
+/* قبل از ورود فقط همین صفحه‌ها باز می‌شوند */
+const PRE='start code wait hello city coachpick coaches coachview building'.split(' '),COACH='panel students student approve talksc coachme requests'.split(' '),entered=()=>LAB||!!(D.x_st?.built&&D.me.name&&!D.out);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 function demoDay(t){if(D.me.isNew){const o=D;D=seed();D.theme=o.theme;D.size=o.size}D.t=t;D.auto=0;D.day=dayOf(t);D.plan=planOf();D.live=null;D.log=[];D.res=t=='g'?{min:58,sets:19,vol:13370,rec:'اسکوات با هالتر، ۱۰۲٫۵ کیلو',feel:1}:null;save()}
 const keep=()=>{try{localStorage.setItem(KEY+'-undo',JSON.stringify(D))}catch(e){}};
@@ -107,11 +112,11 @@ function tab(i){snd.tick(3+i);if(R==TABS[i][2]&&!String(Q)){$('#sc').scrollTo({t
 function shell(){document.body.insertAdjacentHTML('beforeend',`<div class="when" id="when"></div><div class="ph" id="ph"><div class="sc" id="sc"></div><div class="toast" id="toast" role="status"></div><div class="bar" id="bar" role="navigation"></div><div class="x-dim" id="dim" onclick="shut()"></div><div class="x-sh" id="sheet" role="dialog" aria-modal="true"></div></div><div class="x-map" id="map"></div>`)}
 /* هر صفحه: PG.name={tab:0..4 یا هیچ، nobar:1، draw(an)}؛ an یعنی تازه باز شده */
 function draw(an){const p=PG[R],s=$('#sc'),y=s.scrollTop;if(p)p.draw(an);else put(head('این بخش داره ساخته می‌شه','','home')+`<div class="c x-p" style="text-align:center;padding:34px 18px"><span class="o L" style="width:64px;height:64px;margin:0 auto 14px">${ic('pen',28)}</span><div class="x-lead">به‌زودی همین‌جا</div><p class="k" style="margin:4px 0 18px" data-missing="1">بقیه‌ی اپ رو می‌تونی ببینی.</p><button class="x-t x-n" onclick="go('home')">برگشت به امروز</button></div>`,an);if(!an)s.scrollTop=y}
-function route(){const m=(location.hash.replace(/^#\//,'')||'home').split('?');R=m[0];Q=new URLSearchParams(m[1]||'');window.onShut=window.onStep=window.onMoved=null;window.onLeave?.();window.onLeave=null;shut();sy++;
+function route(){const m=(location.hash.replace(/^#\//,'')||'home').split('?');R=m[0];Q=new URLSearchParams(m[1]||'');if(!entered()&&!PRE.includes(R)&&!(COACH.includes(R)&&hops>0))return location.replace('#/start');window.onShut=window.onStep=window.onMoved=null;window.onLeave?.();window.onLeave=null;shut();sy++;
 $('#ph').classList.toggle('x-nobar',!!PG[R]?.nobar);if(R=='home'&&D.me.isNew&&!D.me.ready)D.me.ready=1;look();bar(PG[R]?.tab??-1,R=='home');when();$('#sc').scrollTop=0;$('#toast').classList.remove('on');draw(1);if(sayNext){const s=sayNext;sayNext=null;setTimeout(()=>toast(...s),350)}}
 /* نوار آزمایش بالای قاب: ساعت روز، تیره و روشن، فهرست همه‌ی صفحه‌ها */
-function when(){$('#when').innerHTML=`<button onclick="map(1)">همه‌ی صفحه‌ها</button><button class="${D.auto==1?'on':''}" onclick="hmLive()">الان</button>`+[['m','صبح'],['n','ظهر'],['e','عصر'],['g','شب']].map(k=>`<button class="${k[0]==D.t&&D.auto!=1?'on':''}" onclick="demoDay('${k[0]}');snd.sky('${k[0]}');R=='home'?route():go('home')">${k[1]}</button>`).join('')+`<button onclick="D.theme=dark()?'l':'d';save();look();when();draw()">${dark()?'روشن':'تیره'}</button>`}
-function map(on){const e=$('#map');if(on){const g={};SCREENS.forEach((s,i)=>(g[s[0]]??=[]).push([s[1],i]));e.innerHTML=`<div><div class="row"><h1>همه‌ی صفحه‌ها</h1><button class="x-ib" aria-label="بستن" onclick="map(0)">${ic('x',20)}</button></div><p class="k" style="line-height:1.8">هر کدوم رو بزن تا همون صفحه با داده‌ی نمونه باز شه.</p>${Object.entries(g).map(([k,v])=>`<h3>${k}</h3>${v.map(x=>`<button class="x-chip" onclick="openScreen(${x[1]})">${x[0]}</button>`).join('')}`).join('')}</div>`}e.classList.toggle('on',!!on)}
+function when(){if(!LAB)return;$('#when').innerHTML=`<button onclick="map(1)">همه‌ی صفحه‌ها</button><button class="${D.auto==1?'on':''}" onclick="hmLive()">الان</button>`+[['m','صبح'],['n','ظهر'],['e','عصر'],['g','شب']].map(k=>`<button class="${k[0]==D.t&&D.auto!=1?'on':''}" onclick="demoDay('${k[0]}');snd.sky('${k[0]}');R=='home'?route():go('home')">${k[1]}</button>`).join('')+`<button onclick="D.theme=dark()?'l':'d';save();look();when();draw()">${dark()?'روشن':'تیره'}</button>`}
+function map(on){if(!LAB)return;const e=$('#map');if(on){const g={};SCREENS.forEach((s,i)=>(g[s[0]]??=[]).push([s[1],i]));e.innerHTML=`<div><div class="row"><h1>همه‌ی صفحه‌ها</h1><button class="x-ib" aria-label="بستن" onclick="map(0)">${ic('x',20)}</button></div><p class="k" style="line-height:1.8">هر کدوم رو بزن تا همون صفحه با داده‌ی نمونه باز شه.</p>${Object.entries(g).map(([k,v])=>`<h3>${k}</h3>${v.map(x=>`<button class="x-chip" onclick="openScreen(${x[1]})">${x[0]}</button>`).join('')}`).join('')}</div>`}e.classList.toggle('on',!!on)}
 function openScreen(i){const s=SCREENS[i],o=D;D=seed();D.theme=o.theme;D.size=o.size;D.set=o.set;s[3]?.();save();map(0);const h='#/'+s[2];if(location.hash==h)route();else{hops=0;location.hash=h}}
 function put(h,an=1){const s=$('#sc');s.innerHTML=h;if(an)[...s.children].forEach((e,i)=>{e.classList.add('up');e.style.animationDelay=Math.min(i,8)*40+'ms'});fill()}
 const head=(t,s,bk,x='')=>`<div class="x-h">${bk?`<button class="x-ib" aria-label="برگشت" onclick="back('${bk}')">${ic('bk',21,2.2)}</button>`:''}<div>${s?`<div class="k">${s}</div>`:''}<h1>${t}</h1></div>${x}</div>`;
@@ -207,4 +212,4 @@ function swipe(el,f){let x0=null,y0,on=0,v=0;el.onpointerdown=e=>{if(e.target.cl
 
 /* دکمه‌ی کشیدنی: f نام یک تابع سراسری است که k را می‌گیرد؛ بعد از put برای هر .sl تابع slide را صدا بزن */
 const slider=(k,t,i,c,f)=>`<div class="sl" tabindex="0" role="button" aria-label="${t}" data-k="${k}" data-f="${f}" style="--it:${c}"><div class="fill"></div><div class="lb">${t}<span class="chev">${ic('bkk',19,2.4).repeat(3)}</span></div><div class="kn">${ic(i,25)}</div></div>`;
-function boot(){shell();net();addEventListener('hashchange',route);route()}
+function boot(){if(!LAB)document.body.classList.add('real');shell();net();addEventListener('hashchange',route);route()}

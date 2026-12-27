@@ -2,20 +2,23 @@
 const HM={m:{h:n=>`صبح بخیر ${n}`,next:'اولی از ۱۰:۳۰'},n:{h:n=>`خسته نباشی ${n}`,next:'بعدی از ۱۴:۴۰'},e:{h:n=>`وقتشه ${n}!`,next:'بعدی از ۱۹:۱۰'},g:{h:()=>'چه روزی بود!',next:'امروز ۲ تا کمتر از دیروز'}};
 const SKY={m:{h:'۰۷:۴۵',l:'هوای تازه‌ی صبح',p:.17,c:'--k1:#FFDDB8;--sun:#F58A3C;--halo:#ffffff59;--halo2:#ffffff38;--ink:#0D1526;--a:#F3B98B;--b:#E08F6A;--c:#A85C5C;--cloud:#fff;--moon:0;--dash:#0D152640'},n:{h:'۱۳:۲۰',l:'وسط روز',p:.5,c:'--k1:#A9DAF5;--sun:#FFD84D;--halo:#ffffff66;--halo2:#ffffff40;--ink:#0D1526;--a:#8FCF9F;--b:#5FAF86;--c:#2F7F73;--cloud:#fff;--moon:0;--dash:#0D152633'},e:{h:'۱۷:۳۰',l:'دم غروب',p:.9,c:'--k1:#F79A6B;--sun:#FFE08A;--halo:#ffe08a4d;--halo2:#ffe08a2e;--ink:#0D1526;--a:#D9626A;--b:#93406F;--c:#46305F;--cloud:#FFC7A6;--moon:0;--dash:#0D152640'},g:{h:'۲۱:۱۰',l:'شب آروم',p:.6,c:'--k1:#1B2A56;--sun:#F3EFD9;--halo:#ffffff14;--halo2:#ffffff0d;--ink:#fff;--a:#24386E;--b:#1A2950;--c:#111C39;--cloud:#2C4079;--moon:1;--dash:#ffffff40'}};
 /* یک پیشنهاد مربی، فقط یکی، متناسب با لحظه: [متن، [دکمه، کار]…] */
+/* آدم تازه: هنوز هیچ روزی پشت سرش نیست */
+const hmFirst=()=>D.me.isNew&&!(D.hist||[]).length;
 function hmTip0(){const s=session(),w=wDone(),h=D.day.hard;if(!D.day.co)return null;
-if(D.me.isNew)return['هر وقت سؤالی داشتی همین‌جا بپرس. از یه لیوان آب شروع کنیم؟',['خوردم',()=>{hmTipOff();water()}],['بعداً',()=>hmTipOff()]];
+if(hmFirst())return['هر وقت سؤالی داشتی همین‌جا بپرس. از یه لیوان آب شروع کنیم؟',['خوردم',()=>{hmTipOff();water()}],['بعداً',()=>hmTipOff()]];
 if(!w&&!s&&D.t!='g')return[h=='sick'?'امروز فقط استراحت و مایعات. حالت بهتره؟':'امروز روز استراحته. یه پیاده‌روی کوتاه حالت رو خوب می‌کنه.',['باشه',()=>hmTipOff('یادت میارم')],['حرف بزنیم',()=>go('coach')]];
-if(w&&!D.day.done.includes('d'))return['۴۲ گرم پروتئین تا هدف امروز مونده. شام رو با ماهی پر کنم؟',['آره',()=>hmTipOff('شامت پُرپروتئین شد')],['یه چیز دیگه',()=>swapSheet('d')]];
+if(w&&!D.day.done.includes('d'))return[`${fa(Math.max(5,Math.round(GOAL.p-eaten().p)))} گرم پروتئین تا هدف امروز مونده. شام رو با ماهی پر کنم؟`,['آره',()=>hmTipOff('شامت پُرپروتئین شد')],['یه چیز دیگه',()=>swapSheet('d')]];
 if(D.t=='m'&&s&&D.day.sleep>=6.5&&!(D.day.slp&&D.day.slp.q<1))return[`${hmHrs(D.day.sleep)} خوابیدی، عالیه. امروز کامل می‌زنیم؟`,['بزن بریم',()=>hmTipOff('عالیه، یادت میارم')],['سبک‌تر باشه',()=>hard('time')]];
 if(D.t=='m')return[`${D.day.slp&&D.day.sleep>=6.5?'خوابت خوب نبوده':`دیشب ${hmHrs(D.day.sleep)} خوابیدی`}. تمرین عصر رو یه کم سبک‌تر کنم؟`,['آره، سبک‌تر',()=>{change('تمرین امروز سبک شد',`چون دیشب ${hmHrs(D.day.sleep)} خوابیدی${D.day.slp&&D.day.slp.q<1?' و خوابت خوب نبود':''}.`,()=>{D.plan.mode='light';D.day.co=0},'پیشنهاد مربی');draw();toast('تمرین امروز سبک شد','unchange()')}],['نه، کامل می‌زنم',()=>hmTipOff('عالیه، کامل می‌زنیم')]];
 if(D.t=='n')return['۲ ساعته آب نخوردی. یه لیوان الان، حالت رو برای تمرین عوض می‌کنه.',['خوردم',()=>{D.day.co=0;water()}],['بعداً',()=>hmTipOff()]];
 if(D.t=='e'&&!w)return['امروز حالش رو داری؟',['بزن بریم',()=>start()],['سبک‌ترش کن',()=>hard('time')],['امروز نه',()=>hard()]];
-return['فردا سینه و سرشانه داری. ساعت ۱۷:۳۰ خوبه؟',['خوبه',()=>hmTipOff('یادت میارم')],['عوضش کن',()=>moveSheet(NOW+1)]]}
+const tm=session(NOW+1);if(!tm)return['فردا استراحته. زودتر بخواب که بدنت سرحال شه.',['باشه',()=>hmTipOff('شب بخیر')]];
+return[`فردا ${tm.t} داری. ساعت ${D.plan.time} خوبه؟`,['خوبه',()=>hmTipOff('یادت میارم')],['عوضش کن',()=>moveSheet(NOW+1)]]}
 function hmTipOff(m){hmSaid();save();const e=$('#co');if(e){e.style.opacity=0;e.style.transform='scale(.96)'}setTimeout(()=>{if(R=='home')draw();if(m)toast(m)},220)}
 function hmAns(i){snd.tick(7);hmTip()[i+1][1]()}
-function hmLine(){const s=session();if(D.me.isNew)return'خوش اومدی! از همین کار کوچیک شروع کن.';if(wDone()&&D.t!='g')return'تمرین امروز تموم شد. حالا نوبت یه شام خوبه.';
+function hmLine(){const s=session();if(hmFirst())return'خوش اومدی! از همین کار کوچیک شروع کن.';if(wDone()&&D.t!='g')return'تمرین امروز تموم شد. حالا نوبت یه شام خوبه.';
 if(!s&&!wDone())return'امروز استراحته. فقط خوب بخور و خوب بخواب.';
-return{m:`امروز نوبت ${s?s.t:'تمرین'}ه. با یه صبحانه‌ی خوب شروع کن.`,n:'نصف روز رفت، خوب پیش رفتی.',e:D.plan.mode?'امروز سبک می‌زنیم. همین که میای مهمه.':'دفعه‌ی قبل ۱۰۰ کیلو زدی. امروز ۱۰۲٫۵؟',g:wDone()?'رکورد اسکوات زدی: ۱۰۲٫۵ کیلو.':'فقط شام مونده و یه خواب خوب.'}[D.t]}
+return{m:`امروز نوبت ${s?s.t:'تمرین'}ه. با یه صبحانه‌ی خوب شروع کن.`,n:'نصف روز رفت، خوب پیش رفتی.',e:D.plan.mode?'امروز سبک می‌زنیم. همین که میای مهمه.':D.me.isNew?`وقت ${s?s.t:'تمرین'}ه. آروم شروع کن.`:'دفعه‌ی قبل ۱۰۰ کیلو زدی. امروز ۱۰۲٫۵؟',g:wDone()?(D.me.isNew?'تمرین امروزت ثبت شد. حالا یه خواب خوب.':'رکورد اسکوات زدی: ۱۰۲٫۵ کیلو.'):'فقط شام مونده و یه خواب خوب.'}[D.t]}
 let hmP={w:0,m:0,a:0,h:0},hmPv=0,hmPo=.05,hmMoment=null;
 const HI={b:{k:'egg',c:'#F2A33A',t:'صبحانه رو خوردم',m:'صبحانه ثبت شد، نوش جان'},l:{k:'fork',c:'#D9E457',t:'ناهار رو خوردم',m:'ناهار ثبت شد، نوش جان'},w:{k:'db',c:'#D9E457',t:'بکش و شروع کن'},d:{k:'fish',c:'#5BB7E7',t:'شام رو خوردم',m:'شام ثبت شد، نوش جان'}};
 PG.home={tab:0,draw(an){if(!wxCity())return location.replace('#/city');if(an)hmArrive();
@@ -26,7 +29,7 @@ put(`<div class="row"><div><div class="k">${D.auto==1?ckDate():"سه‌شنبه 
 ${now?slider(now[0],HI[now[0]].t,HI[now[0]].k,HI[now[0]].c,'hmDid'):''}</div></div>
 ${tip?`<div class="co" id="co"><div class="row" style="justify-content:flex-start;gap:12px;align-items:flex-start"><span class="o N">${ic('msg',20)}</span><div class="t" id="say">${an?'<div class="dots"><i></i><i></i><i></i></div>':tip[0]}</div></div><div class="ch">${tip.slice(1).map((c,i)=>`<button class="tap" onclick="hmAns(${i})">${c[0]}</button>`).join('')}</div></div>`:''}
 <div class="c">${T.map(i=>{const d=done.includes(i[0]),k=i[0];return`<div data-k="${k}" style="--it:${HI[k]?HI[k].c:'#E4DDFB'}" class="li ${d?'dn':''} ${now&&k==now[0]?'now':''}"><span class="o ${i[2]}">${ic(i[1])}</span><button class="x-b hm-n" onclick="hmOpen('${k}')"><b>${i[3]}</b><span class="k">${i[4]}</span></button>${i[5]||d?`<button class="do tap" aria-label="${i[3]} ${d?'انجام شد، برای برگردوندن بزن':i[5]}" onclick="${d?`hmUn('${k}')`:`hmDid('${k}')`}">${d?ic('ck',20,2.6):i[5]}</button>`:'<span></span>'}</div>`}).join('')}</div>
-${!w&&!rest&&!D.me.isNew?`<button class="x-t x-w hm-hard" onclick="hard()">${ic('leaf',19)}امروز نمی‌تونم یا سختمه</button>`:''}
+${!w&&!rest&&!hmFirst()?`<button class="x-t x-w hm-hard" onclick="hard()">${ic('leaf',19)}امروز نمی‌تونم یا سختمه</button>`:''}
 ${hmFor(an)}
 ${hmQuick()}
 <div class="say"><button class="hm-say" onclick="go('coach')">هر چی می‌خوای به مربی بگو…</button><button class="o N tap" aria-label="با صدا بگو" onclick="go('coach?mic=1')">${ic('mic',20)}</button></div>`,an);
@@ -63,6 +66,7 @@ function hmTip(){const x=hmNow();if(!x)return null;if(x[0]=='tip')return hmTip0(
 /* کارت‌ها: امتیاز = هدف + ساعت + وضعیت + عادت خود آدم. دلیلش هم گفته می‌شود. */
 const hmLineSvg=(v,c)=>{const lo=Math.min(...v),hi=Math.max(...v),p=v.map((y,i)=>`${i?'L':'M'}${(8+i*134/(v.length-1)).toFixed(1)} ${(34-(y-lo)/((hi-lo)||1)*26).toFixed(1)}`).join('');return`<svg class="hm-sp" viewBox="0 0 150 42" direction="ltr"><path class="x-draw" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="142" cy="${(34-(v.at(-1)-lo)/((hi-lo)||1)*26).toFixed(1)}" r="4.500" fill="${c}"/></svg>`};
 const hmDots=(n,of,c)=>`<div class="hm-dots">${Array.from({length:of},(_,i)=>`<i style="${i<n?`background:${c}`:''}"></i>`).join('')}</div>`;
+const hmWk=()=>D.plan.week.filter((w,i)=>i<NOW&&w.d&&w.s).length+(wDone()?1:0);
 const HC={
 water:{n:'آب',i:'drop',c:'S',s:()=>[D.day.w>=10?5:({m:2,n:5,e:7,g:9}[D.t]>D.day.w?38:26),'آب خوردنت']},
 smoke:{n:'سیگار',i:'nos',c:'P',go:'smoke',s:()=>D.smk.on?[36,'ترک سیگار']:0,b:()=>`${fa(D.day.sm)} از ${fa(D.smk.max)}`,k:()=>HM[D.t].next},
@@ -70,14 +74,14 @@ weight:{n:'وزن',i:'trend',c:'L',go:'progress',s:()=>D.me.isNew||!hmFacts().kg
 lift:{n:'اسکوات',i:'cup',c:'L',go:'records',s:()=>[hmGoal()=='strong'&&!D.me.isNew?31:6,'قوی‌تر شدنت'],b:()=>wDone()?'۱۰۲٫۵ کیلو':'۱۰۰ کیلو',k:()=>wDone()?'رکورد تازه‌ی امروز':'۲٫۵ کیلو تا رکورد',v:()=>hmLineSvg([85,87.5,87.5,92.5,95,97.5,wDone()?102.5:100],'#7E8F1C')},
 sleep:{n:'خواب',i:'moon',c:'P',go:'sleep',s:()=>D.me.isNew?0:[(D.day.sleep<6?24:8)+({m:12,g:14}[D.t]||0),'خوابت'],b:()=>D.t=='g'?'تا ۲۳:۰۰':hmHrs(D.day.sleep),k:()=>D.t=='g'?'یه ساعت و نیم تا خواب':D.day.sleep<6?'کمتر از همیشه':'خوب خوابیدی'},
 supps:{n:'مکمل',i:'pill',c:'P',go:'supps',s:()=>(D.supp||[]).length&&!D.day.hmS?[({e:30,n:24}[D.t]||14),'مکملت']:0,b:()=>(D.supp[0]&&(D.supp[0].n||D.supp[0]))||'مکمل',k:()=>'هنوز نخوردی، بزن',f:'hmSupp()'},
-shop:{n:'خرید',i:'bag',c:'R',go:'shop',s:()=>[(hmFacts().bought?8:hmGoal()=='lose'?20:12)+(D.t=='n'?4:0),'خرید غذای هفته'],b:()=>'۶ چیز',k:()=>'برای منوی این هفته'},
+shop:{n:'خرید',i:'bag',c:'R',go:'shop',s:()=>[(hmFacts().bought?8:hmGoal()=='lose'?20:12)+(D.t=='n'?4:0),'خرید غذای هفته'],b:()=>typeof fd_shN=='function'?(fd_shN()?`${fa(fd_shN())} چیز`:'کامله'):'۶ چیز',k:()=>'برای منوی این هفته'},
 injury:{n:'زانو',i:'pain',c:'R',go:'injury',s:()=>D.inj.some(x=>!x.end)?[35,'درد بدنت']:0,b:()=>D.inj.find(x=>!x.end).n,k:()=>'بهتر شد؟ بهم بگو'},
-pressure:{n:'فشار خون',i:'heart',c:'R',go:'pressure',s:()=>hmFacts().bp?[37,'فشار خونت']:0,b:()=>'۱۲ روی ۸',k:()=>'دیروز، خوب بود',v:()=>hmLineSvg([134,131,132,128,127,124,122],'#1B86DC')},
-walk:{n:'پیاده‌روی',i:'walk',c:'L',go:'habits',s:()=>[(hmGoal()=='strong'?8:hmFacts().old?31:27)+(!session()&&!wDone()?14:0),'قدم زدنت'],b:()=>`${num({m:900,n:3200,e:5100,g:6400}[D.t])} قدم`,k:()=>{const w=wxNow();return w&&wxBad(w)?'امروز تو خونه بهتره':'از ۷٬۰۰۰ قدم'},v:()=>`<div class="x-bar hm-bar"><i data-w="${({m:13,n:46,e:73,g:91})[D.t]}" style="background:#B9C62F"></i></div>`},
-week:{n:'این هفته',i:'cal',c:'S',go:'reports',s:()=>[D.me.isNew?10:19,'برنامه‌ی هفته‌ت'],b:()=>`${fa(2+(wDone()?1:0))} از ${fa(D.me.days)} تمرین`,k:()=>'همین‌طور ادامه بده',v:()=>hmDots(2+(wDone()?1:0),D.me.days,'#1B86DC')},
+pressure:{n:'فشار خون',i:'heart',c:'R',go:'pressure',s:()=>hmFacts().bp?[37,'فشار خونت']:0,b:()=>D.me.isNew?'ثبتش کن':'۱۲ روی ۸',k:()=>D.me.isNew?'اولین عددت رو بنویس':'دیروز، خوب بود',v:()=>D.me.isNew?'':hmLineSvg([134,131,132,128,127,124,122],'#1B86DC')},
+walk:{n:'پیاده‌روی',i:'walk',c:'L',go:'habits',s:()=>D.me.isNew?0:[(hmGoal()=='strong'?8:hmFacts().old?31:27)+(!session()&&!wDone()?14:0),'قدم زدنت'],b:()=>`${num({m:900,n:3200,e:5100,g:6400}[D.t])} قدم`,k:()=>{const w=wxNow();return w&&wxBad(w)?'امروز تو خونه بهتره':'از ۷٬۰۰۰ قدم'},v:()=>`<div class="x-bar hm-bar"><i data-w="${({m:13,n:46,e:73,g:91})[D.t]}" style="background:#B9C62F"></i></div>`},
+week:{n:'این هفته',i:'cal',c:'S',go:'reports',s:()=>[D.me.isNew?10:19,'برنامه‌ی هفته‌ت'],b:()=>`${fa(hmWk())} از ${fa(D.me.days)} تمرین`,k:()=>hmWk()?'همین‌طور ادامه بده':'اولیش رو بزن',v:()=>hmDots(hmWk(),D.me.days,'#1B86DC')},
 friend:{n:'دوستان',i:'ppl',c:'S',go:'friends',s:()=>hmFacts().cheer?[29,'دوستات']:0,b:()=>'امیر تشویقت کرد',k:()=>'تو هم یه چیزی بگو'},
 tomorrow:{n:'فردا',i:'bag',c:'L',go:`day?d=${NOW+1}`,s:()=>D.t=='g'&&session(NOW+1)?[33,'آماده شدن برای فردا']:0,b:()=>session(NOW+1).t,k:()=>'۱۷:۳۰، ساکت رو بچین'},
-learn:{n:'اولین تمرین',i:'play',c:'L',go:'day',s:()=>D.me.isNew?[34,'شروع راحت']:0,b:()=>'یاد بگیر',k:()=>'حرکت‌ها، قدم به قدم'}};
+learn:{n:'اولین تمرین',i:'play',c:'L',go:'day',s:()=>D.me.isNew&&!wDone()&&!(D.hist||[]).some(h=>h.res)?[34,'شروع راحت']:0,b:()=>'یاد بگیر',k:()=>'حرکت‌ها، قدم به قدم'}};
 let hmSet=null;
 function hmRank(){const x=hx();return Object.entries(HC).map(([k,c])=>{const r=c.s();if(!r||x.hide.includes(k))return null;return{k,p:r[0]+Math.min(16,(x.use[(c.go||'').split('?')[0]]||0)*2)+(x.pin.includes(k)?100:0),w:r[1]}}).filter(Boolean).sort((a,b)=>b.p-a.p)}
 /* چیدمان فقط وقتی صفحه تازه باز می‌شود عوض می‌شود، نه زیر دست آدم */
@@ -105,7 +109,7 @@ SCREENS.push(['امروز','از پروفایل: هدف قوی‌تر شدن','h
 
 /* ---------- اول صبح: خوابت چطور بود؟ همان‌جا، با سه لمس ---------- */
 const hmHrs=h=>{const H=Math.floor(h),m=Math.round((h-H)*60);return`${fa(H)} ساعت${m?` و ${fa(m)} دقیقه`:''}`},hmClock=m=>{m=(m+1440)%1440;return fa(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'))};
-const hmAskSleep=()=>D.t=='m'&&!D.me.isNew&&!D.day.slp&&!D.day.noSlp;
+const hmAskSleep=()=>D.t=='m'&&!hmFirst()&&!D.day.slp&&!D.day.noSlp;
 let hmSl={bed:30,up:375,q:-1};const hmDur=()=>((hmSl.up-hmSl.bed+1440)%1440)/60;
 const HQL=[['بد','M8 16q4-4 8 0'],['معمولی','M8 15h8'],['خوب','M8 14q4 3.500 8 0'],['عالی','M7.500 13q4.500 6 9 0z']];
 const hmFace=(d,s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.500h.01M15 9.500h.01${d}"/></svg>`;
@@ -172,6 +176,8 @@ const wxS2=t=>`<bdi dir="ltr">${Math.round(t)<0?'−':''}${fa(Math.abs(Math.roun
 function wxSim(k){wxD().sim=k;D.day.co=1;D.day.said=[];save();shut();hmSet=null;if(R=='home'){$('#sc').scrollTop=0;draw(1)}else wxTheme();wxSound()}
 function wxSound(){const w=wxNow();if(!w||!AC)return;if(w.kind=='rain'||w.kind=='storm')noise(0,1.6,.05,2600,'bandpass',.5,1500);if(w.kind=='storm')noise(.5,1.1,.22,120,'lowpass',.7,50);if(w.kind=='snow')[1047,1319,1568].forEach((f,i)=>bell(f,i*.16,.03))}
 /* ---------- همه‌ی شهرهای دنیا: فارسی، انگلیسی یا اسم محلی. اول فهرست آماده، بعد جست‌وجوی جهانی ---------- */
+/* املاهای رایج انگلیسی */
+const WXAL={0:'teheran',1:'mashad meshed',2:'esfahan espahan',4:'tabrez',5:'karadj',6:'ghom qum',7:'ahwaz',8:'bakhtaran',9:'orumiyeh oroumieh urumiyeh',12:'hamadan',15:'ardebil',16:'bandarabbas',19:'sanandadj sine',20:'ghazvin',21:'khoramabad',22:'gorgon',24:'bojnord',26:'birjan',31:'kashun',33:'babul',37:'kishisland',39:'nishapur neishabour',43:'chaloos',44:'chahbahar'};
 let wxCb,wxR=[],wxQn=0,wxQt;const wxNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652\u200c\s_'’-]/g,'').replace(/[يی]/g,'ی').replace(/ك/g,'ک').replace(/[آأإ]/g,'ا').replace(/ة/g,'ه');
 function wxPick(cb){wxCb=cb;sheet('کدوم شهری؟',`<input class="x-field" id="wx-q" placeholder="اسم شهر، فارسی یا انگلیسی" aria-label="اسم شهر" oninput="wxList(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="wx-l" class="wx-l" style="margin-top:8px"></div><p class="k" style="margin-top:12px;line-height:1.8">فقط برای هوا و ساعت. جای دقیقت رو نمی‌پرسم.</p>`);wxList('')}
 const wxRow=(t,s,i,on)=>`<button class="li x-b ${on?'on':''}" onclick="wxChoose(${i})"><span class="o ${on?'L':'S'}">${ic(on?'ck':'w_pin')}</span><span><b>${t}</b><span class="k">${s}</span></span><span></span></button>`;
@@ -179,7 +185,7 @@ const wxRow=(t,s,i,on)=>`<button class="li x-b ${on?'on':''}" onclick="wxChoose(
 function wxNear(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,L=WXC.map((c,i)=>i).filter(i=>(WXTZ[i]||['Asia/Tehran'])[0]==tz);return(L.length?L:[0,45,46,47,48,49]).slice(0,6)}
 const wxBase=i=>wxRow(WXC[i][0],`${WXEN[i].replace('_',' ')}، ${(WXTZ[i]||[,'ایران'])[1]}`,i,wxD().city===i);
 function wxList(q){const box=$('#wx-l');if(!box)return;const id=++wxQn,n=wxNorm(q);clearTimeout(wxQt);if(!n){wxR=[];return box.innerHTML=wxNear().map(wxBase).join('')}
-const own=WXC.map((c,i)=>i).filter(i=>wxNorm(WXC[i][0]).startsWith(n)||wxNorm(WXEN[i]).startsWith(n)).slice(0,4);const show=(r,m)=>{if(id!=wxQn||!box.isConnected)return;box.innerHTML=own.map(wxBase).join('')+r+(m?`<p class="k wx-m">${m}</p>`:'')};
+const own=WXC.map((c,i)=>i).filter(i=>wxNorm(WXC[i][0]).startsWith(n)||wxNorm(WXEN[i]).startsWith(n)||(WXAL[i]||'').split(' ').some(x=>x&&(x.startsWith(n)||n.length>4&&n.startsWith(x)))).slice(0,4);const show=(r,m)=>{if(id!=wxQn||!box.isConnected)return;box.innerHTML=own.map(wxBase).join('')+r+(m?`<p class="k wx-m">${m}</p>`:'')};
 if(n.length<2)return show('','');show('',navigator.onLine?'<span class="kt-spin"></span> توی همه‌ی شهرهای دنیا می‌گردم…':'برای بقیه‌ی شهرها اینترنت لازمه.');if(!navigator.onLine)return;
 wxQt=setTimeout(async()=>{const g=l=>fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=20&language=${l}`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).then(r=>r.results||[]);try{/* خط‌های دیگر هم: ژاپنی، چینی، کره‌ای، روسی، عربی، یونانی */const own2=/[\u3040-\u30ff\u4e00-\u9fff]/.test(q)?['ja','zh']:/[\uac00-\ud7af]/.test(q)?['ko']:/[\u0400-\u04ff]/.test(q)?['ru']:/[\u0370-\u03ff]/.test(q)?['el']:/[\u0600-\u06ff]/.test(q)?['ar']:[];const[a,b,...z]=await Promise.all([g('fa'),g('en'),...own2.map(g)]);if(id!=wxQn)return;const m=new Map();
 for(const x of b)m.set(x.id,{x,en:x.name});for(const x of a){const o=m.get(x.id);m.set(x.id,{x,en:o?o.en:x.name})}for(const x of z.flat())if(!m.has(x.id))m.set(x.id,{x,en:x.name});
@@ -201,7 +207,7 @@ function hmLive(){demoDay(ckPart());D.auto=1;save();snd.tick(8);R=='home'?route(
 if(D.auto==null&&LAB){demoDay(ckPart());D.auto=1;save()}else if(D.auto==1||!LAB){D.auto=1;D.t=ckPart()}
 /* روز تازه: دیروز به تاریخچه می‌رود، هفته جلو می‌رود، شمارش از صفر */
 const ckKey=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-function ckRoll(){if(LAB||!entered())return false;const k=ckKey();if(!D.dk){D.dk=k;save();return false}if(D.dk==k)return false;const a=new Date(D.dk+'T12:00'),gap=Math.round((new Date(k+'T12:00')-a)/864e5),was=(a.getDay()+1)%7,any=D.day.done.length||D.day.w||D.day.ex.length;(D.hist??=[]).push({k:D.dk,done:D.day.done,w:D.day.w,sm:D.day.sm,ex:D.day.ex,slp:D.day.slp||null,res:D.res||null});
+function ckRoll(){if(LAB||!entered())return false;const k=ckKey();if(!D.dk){D.dk=k;save();return false}if(D.dk==k)return false;const a=new Date(D.dk+'T12:00'),gap=Math.round((new Date(k+'T12:00')-a)/864e5),was=(a.getDay()+1)%7,any=D.day.done.length||D.day.w||D.day.ex.length;(D.hist??=[]).push({k:D.dk,s:D.plan.week[was]?.s||null,done:D.day.done,w:D.day.w,sm:D.day.sm,ex:D.day.ex,slp:D.day.slp||null,res:D.res||null});
 D.me.streak=any&&gap==1?(D.me.streak||0)+1:any&&gap==2?1:0;if(D.day.done.includes('w')&&D.plan.week[was])D.plan.week[was].d=1;const same=gap>0&&was+gap==NOW&&gap<7,h=D.me.place=='home'?'firsth':'first';if(!same){const L=typeof ST_W=='object'?ST_W[D.me.days||3]:[0,2,4];D.plan.week=D.plan.week.map((_,i)=>({s:L.includes(i)&&i>=NOW?h:null,d:0}))}
 Object.assign(D.plan,{mode:'',swap:{},add:[]});D.day={...dayOf('m'),done:[],w:0,sm:0,sleep:7,co:1};D.live=null;D.res=null;D.dk=k;save();return true}
 let ckLast='';setInterval(()=>{const t=ckHM(ckTz());if(t!=ckLast){ckLast=t;if(!LAB&&D.dk&&D.dk!=ckKey()&&entered())return location.reload();ckSync()}},1000);

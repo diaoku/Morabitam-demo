@@ -249,7 +249,7 @@ D.me={...D.me,name:a.name||'رفیق',tel:o.me.tel||'',mail:o.me.mail||'',telOk:
 D.smk.on=0;D.day={...dayOf(D.t),done:[],w:0,sm:0,sleep:7,co:1};D.plan=planOf();D.plan.week=st_week();if(st_pg()=='pr')D.me.ill.push('pr');
 /* صفحه‌ی بارداری همین پرونده را می‌خواند: روزهای نگه‌داشته، تا پزشک اجازه بدهد */
 if(st_doc()){if(st_pg()=='pr'&&typeof cy_def=='function')D.x_cy={...cy_def(),on:0,preg:{st:'yes',days:D.plan.week.map((w,i)=>w.s?i:-1).filter(i=>i>=0)}};D.plan.week=DN.map(()=>({s:null,d:0}))}
-D.inj=p.map(k=>({a:k,n:AREA[k][0],l:0,d:'۱ دی'}));D.plan.bad=p[0]||'';st_fit(p,st_doc());if(l.includes('he')||st_pg()||G>=60)D.plan.mode='light';if(st_x().alg)st_algAp();save()}
+D.inj=p.map(k=>({a:k,n:AREA[k][0],l:0,d:TD()}));D.plan.bad=p[0]||'';st_fit(p,st_doc());if(l.includes('he')||st_pg()||G>=60)D.plan.mode='light';if(st_x().alg)st_algAp();save()}
 const st_pn=()=>st_pain().map(k=>AREA[k][0]).join(' و '),st_js=()=>{const p=st_pn(),s=session(),c=st_co();return[`هدفت: ${D.me.goal}`,s?`${fa(D.me.days)} روز تمرین، بقیه استراحت`:'استراحت و پیاده‌روی آروم',!s?'تمرین، بعد از اجازه‌ی پزشکت':`${fa(s.n)} حرکت${p?`، بدون فشار به ${p}`:D.me.place=='home'?' برای خونه':' ساده برای باشگاه'}`,'سه وعده، با غذای خونه',...(c&&c.st!='no'?[c.st=='yes'?`${esc(c.n)} هم می‌بیندش`:`می‌فرستمش برای ${esc(c.n)}`]:[])]};
 let st_k=0;
 PG.building={nobar:1,draw(an){const x=st_x();if(x.built)return st_ready(an);if(an){st_make();st_k=0}const J=st_js(),N=J.length;

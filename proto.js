@@ -61,7 +61,7 @@ const DAYS={m:{done:[],w:1,sm:0},n:{done:['b'],w:4,sm:1},e:{done:['b','l'],w:7,s
 const KEY=LAB?'morabitam-proto-3':'morabitam-app-1',
 planOf=()=>({week:['chest','back',null,'leg','sh',null,null].map((s,i)=>({s,d:i<2?1:0})),mode:'',bad:'',swap:{},add:[],menu:{b:0,l:0,d:0},time:'۱۷:۳۰'}),
 dayOf=t=>({...JSON.parse(JSON.stringify(DAYS[t])),co:1,ex:[],hard:'',sleep:t=='m'?5:7,mood:0}),
-seed=()=>({v:1,t:'e',theme:'s',size:0,me:{name:'علی',isNew:0,goal:'قوی‌تر شدن',place:'gym',days:4,streak:12,kg:82.4,kgs:[85.6,85.2,85.3,84.6,84.1,84.2,83.5,83.1,82.9,82.4]},day:dayOf('e'),plan:planOf(),live:null,res:null,log:[],inj:[],
+seed=()=>({v:1,t:'e',theme:'s',size:0,me:{name:'علی',isNew:0,...(LAB?{admin:1}:{}),goal:'قوی‌تر شدن',place:'gym',days:4,streak:12,kg:82.4,kgs:[85.6,85.2,85.3,84.6,84.1,84.2,83.5,83.1,82.9,82.4]},day:dayOf('e'),plan:planOf(),live:null,res:null,log:[],inj:[],
 chat:[],smk:{on:1,max:5,next:'۱۹:۱۰',clean:12,of:13,urge:31,why:['بعد از غذا','استرس']},shop:[],
 set:{tone:0,sound:1,awake:1,rest:1,lang:0},sw:{},mem:null,ppl:null,supp:['کراتین'],habit:['walk'],cheer:[],chal:1,notes:null});
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||D.v!=1){D=seed();if(!LAB){Object.assign(D.me,{name:'',isNew:1,streak:0,kg:null,kgs:[]});Object.assign(D,{auto:1,supp:[],habit:[],x_wx:{}});D.smk.on=0;D.day={...D.day,done:[],w:0,sm:0};D.plan.week=D.plan.week.map(()=>({s:null,d:0}))}}

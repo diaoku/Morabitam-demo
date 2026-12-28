@@ -16,7 +16,10 @@ Element.prototype.animate=function(k,o){return A0.call(this,k,mr_set('mo',1)?o:{
 if(navigator.vibrate){const v=navigator.vibrate.bind(navigator);try{navigator.vibrate=p=>mr_set('vib',1)?v(p):false}catch(e){}}
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{if(D.theme=='s'){look();when();if(!$('#sheet.on')&&PG[R])draw()}})}
 /* بیرون رفتن و برگشتن: همان ایمیل یا شماره، همان داده‌ها */
-{const f=st_in;st_in=(v,co)=>{delete D.out;const x=D.x_st;if(x&&x.built&&!co&&v&&(v==D.me.mail||v==D.me.tel)){x.v=v;if(v==D.me.tel)delete mr_x().telw}return f(v,co)}}
+const mr_my=(d,v)=>!!v&&(v==d.me.mail||v==d.me.tel||v==d.x_st?.v),mr_ac=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-acc'))||[]}catch(e){return[]}};
+/* آدم دیگری با همین گوشی وارد شود: حساب قبلی کنار می‌ماند و با ایمیل خودش برمی‌گردد */
+{const f=st_in;st_in=(v,co)=>{if(!co&&v){if(D.x_st?.built&&!mr_my(D,v)){const o=D,L=mr_ac(),i=L.findIndex(d=>mr_my(d,v)),n=i>=0?L.splice(i,1)[0]:null;try{localStorage.setItem(KEY+'-acc',JSON.stringify([...L,o]));if(n)D={...n,theme:o.theme,size:o.size,set:o.set}}catch(e){}}
+if(D.x_st?.built&&mr_my(D,v)){D.x_st.v=v;if(v==D.me.tel)delete mr_x().telw}}delete D.out;const r=f(v,co);if(D.dk&&D.dk!=ckKey())setTimeout(()=>{if(ckRoll()&&PG[R])draw()},60);return r}}
 /* عکس خودم در صفحه‌ی «من» */
 {const d=PG.me.draw;PG.me.draw=an=>{d(an);const b=$('.me_av');if(b&&mr_x().av){b.innerHTML=mr_av(48);b.style.background='none'}}}
 
@@ -83,7 +86,7 @@ function mr_mailS(){const h=mr_mail();st_addMail();if(h){$('#sheet h2').textCont
 function mr_telS(){const t=D.me.tel||'';sheet(t?'شماره‌ی تازه':'شماره‌ات رو اضافه کن',`<p class="x-s">فعلاً پیامک نداریم. مدیر خودش شماره‌ها رو تأیید می‌کنه، معمولاً همون روز.</p><form onsubmit="mr_telP();return false" style="margin-top:14px"><input class="x-field" id="mr-tl" inputmode="tel" autocomplete="tel" aria-label="شماره‌ی موبایل" placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" oninput="$('#mr-e').textContent=''"><p class="kt-er" id="mr-e" role="alert"></p><button type="button" class="cta" style="margin-top:12px" onclick="mr_telP()">بفرست برای تأیید</button></form>`);setTimeout(()=>$('#mr-tl')?.focus({preventScroll:true}),320)}
 function mr_telP(){const v=$('#mr-tl').value,k=st_kind(v),e=k!='tel'?'شماره‌ی موبایلت رو بنویس، مثل ۰۹۱۲۱۲۳۴۵۶۷.':st_bad(v);if(e){$('#mr-e').textContent=e;$('#mr-tl').classList.add('kt-bad');return snd.back()}const n=st_ph(v),x=mr_x();if(n==D.me.tel)return shut();keep();if(D.x_st&&D.x_st.v==D.me.tel&&!D.me.mail)D.x_st.v=n;D.me.tel=n;D.me.telOk=0;x.telw=n;save();shut();snd.send();draw();toast('رفت برای تأیید مدیر',1)}
 function mr_outS(){sheet('بیرون می‌ری؟',`<p class="x-lead">داده‌هات روی همین گوشی می‌مونه. با همین ${D.me.mail||!D.me.tel?'ایمیل':'شماره'} که برگردی، همه‌چیز سر جاشه.</p>${mr_x().rmOff?'':'<p class="x-s k" style="margin-top:6px">تا برگردی یادآوری هم نمیاد.</p>'}<button class="x-t x-n mr-wt" style="margin-top:16px" onclick="shut()">نه، می‌مونم</button><button class="x-t x-red mr-wt" onclick="mr_out()">آره، بیرون برو</button>`)}
-function mr_out(){D.out=1;D.live=null;save();shut();snd.un();hops=0;go('start')}
+function mr_out(){D.out=1;save();shut();snd.un();hops=0;go('start')}
 
 /* ---------- درباره ---------- */
 PG.about={tab:4,draw(an){const c=(r)=>2*Math.PI*r;put(head('درباره‌ی مربیتم','','account')+`<div class="hero"><div class="body mr-c" style="padding-top:26px"><div class="mr-lg"><svg width="132" height="132" viewBox="0 0 188 188" aria-hidden="true">${KTR.map((r,i)=>`<circle cx="94" cy="94" r="${r[2]}" fill="none" stroke="#27365A" stroke-width="13"/><circle class="arc" cx="94" cy="94" r="${r[2]}" fill="none" stroke="${r[1]}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c(r[2])}" stroke-dashoffset="${c(r[2])}" data-to="${c(r[2])*[.12,.3,.45][i]}" transform="rotate(-90 94 94)" style="transition:stroke-dashoffset .9s ${i*.08}s cubic-bezier(.2,.8,.2,1)"/>`).join('')}</svg><span>${kt_meem(32,'#fff','#D9E457')}</span></div><div class="mr-t">مربیتم</div><p class="k mr-p">نسخه‌ی آزمایشی، دی ۱۴۰۵</p></div></div>
@@ -107,7 +110,7 @@ let mr_in=null;async function mr_imp(i){const f=i.files[0];i.value='';if(!f)retu
 let j;try{j=JSON.parse(await f.text(),(k,v)=>typeof v=='string'?v.replace(/[<>]/g,''):v)}catch(e){return no('این نسخه‌ی مربیتم نیست، یا کامل دانلود نشده.')}
 const d=j?.data,ok=j?.app=='morabitam'&&d?.v==1&&d.me&&typeof d.me.name=='string'&&Array.isArray(d.day?.done)&&Array.isArray(d.day.ex)&&d.plan?.week?.length==7&&d.plan.menu&&d.set&&d.smk;if(!ok)return no('این فایل مال مربیتم نیست.');mr_in=d;let at='';try{const q=DDAY(new Date(j.at));at=`${q[0]} ${fa(q[1])} ${q[2]}`}catch(e){}
 sheet('این نسخه بیاد؟',`<div class="c" style="padding:0">${mr_li('me','L',esc(d.me.name)||'بی‌اسم','اسم توی فایل')}${mr_li('cal','S',at||'نامعلوم','روزی که گرفتیش')}</div><p class="x-s" style="margin-top:8px">جای داده‌های الانت رو می‌گیره. بلافاصله بعدش می‌تونی برش گردونی.</p><button class="cta" style="margin-top:14px" onclick="mr_impO()">بیارش</button><button class="x-link x-w" onclick="shut()">نه، همین الان خوبه</button>`)}
-function mr_impO(){if(!mr_in)return;keep();const o=D;D={...seed(),...mr_in,me:{...mr_in.me},sub:o.sub,x_st:o.x_st,coach:o.coach,dk:o.dk};if(o.me.admin)D.me.admin=o.me.admin;else delete D.me.admin;D.me.mail=o.me.mail;D.me.tel=o.me.tel;D.me.telOk=o.me.telOk;delete D.out;delete D.x_ad;D.live=null;mr_in=null;save();look();shut();snd.all();draw();toast('داده‌هات برگشت',1)}
+function mr_impO(){if(!mr_in)return;keep();const o=D;D={...seed(),...mr_in,me:{...mr_in.me},sub:o.sub,x_st:o.x_st,coach:o.coach};if(o.me.admin)D.me.admin=o.me.admin;else delete D.me.admin;D.me.mail=o.me.mail;D.me.tel=o.me.tel;D.me.telOk=o.me.telOk;delete D.out;delete D.x_ad;D.live=null;mr_in=null;save();ckRoll();look();shut();snd.all();draw();toast('داده‌هات برگشت',1)}
 function mr_hlS(){sheet('سلامت گوشی و ساعت',`<p class="x-s">مرورگر اجازه نمی‌ده قدم، خواب و نبض رو خودم از گوشی یا ساعتت بخونم. تا وقتی از مرورگر میای، این‌ها رو خودت بگو، چند ثانیه‌ست.</p><div class="c" style="padding:0;margin-top:8px">${li('moon','P','خواب دیشب','',undefined,"go('sleep')")}${li('heart','R','فشار و نبض','',undefined,"go('pressure')")}${li('walk','L','پیاده‌روی','',undefined,"go('habits')")}</div>`)}
 /* کارت باشگاه: بارکد واقعی کد ۳۹ که دستگاه دم در می‌خواند */
 const MR_39={0:'101001101101',1:'110100101011',2:'101100101011',3:'110110010101',4:'101001101011',5:'110100110101',6:'101100110101',7:'101001011011',8:'110100101101',9:'101100101101','*':'100101101101'};
@@ -133,16 +136,18 @@ const MR_RM=[['b','egg','R','#F2A33A','صبحانه',480,'t','food',['یه صب�
 ['d','fish','S','#5BB7E7','شام',1230,'t','food',['شام چی داریم؟ نوش جان!','شام. سبک و به‌موقع.','وقت شامه، نوش جان.']],
 ['z','moon','P','#CDB8F5','خواب',1350,'t','sleep',['گوشی رو بذار کنار، فردا کلی کار داریم.','نیم ساعت تا خواب. چراغ‌ها خاموش.','وقت خوابه، شب آرومی داشته باشی.']]];
 const mr_r=k=>MR_RM.find(r=>r[0]==k),mr_v=k=>mr_x().rm[k]?.t??mr_r(k)[5],mr_on=k=>k=='z'?!!(D.sw.bd_bed??1):mr_x().rm[k]?.on??1;
-const mr_at=k=>k=='w'?mr_p(D.plan.time||'17:30')-mr_v('w'):k=='a'?540:k=='k'?mr_p(HM[D.t]?.next&&/\d|[۰-۹]/.test(HM[D.t].next)&&HM[D.t].next.match(/[۰-۹]+:[۰-۹]+/)?.[0]||D.smk.next||'19:10'):mr_v(k);
+/* نوبت سیگار فقط از ثبت‌های خود آدم */
+const mr_sk=()=>{const n=D.sm_t?.t==D.t?D.sm_t.next:LAB&&!D.me.isNew?sm_T().next:null;return n!=null&&n<1440?n:null};
+const mr_at=k=>k=='w'?mr_p(D.plan.time||'17:30')-mr_v('w'):k=='a'?540:k=='k'?mr_sk()??1500:mr_v(k);
 const mr_quiet=m=>{const q=mr_x().q;return!!q.on&&(q.a>q.b?m>=q.a||m<q.b:m>=q.a&&m<q.b)};
 /* فقط چیزهایی که به این آدم مربوط است */
 const mr_rmL=()=>MR_RM.filter(r=>r[0]=='k'?D.smk.on:r[0]=='s'?(D.supp||[]).length:1).map(r=>({k:r[0],r,t:mr_at(r[0]),on:mr_on(r[0])})).sort((a,b)=>(a.k=='f')-(b.k=='f')||a.t-b.t);
 const mr_wat=()=>{const o=[];for(let m=540;m<=1260;m+=mr_v('a'))o.push(m);return o};
-function mr_nx(){const n=mr_now(),L=mr_rmL().filter(x=>x.on&&(x.k!='w'||session()&&!wDone())&&(x.k!='f'||NOW==6)).flatMap(x=>x.k=='a'?mr_wat().map(t=>({...x,t})):[x]).filter(x=>!mr_quiet(x.t)).sort((a,b)=>a.t-b.t);return L.find(x=>x.t>n)||(L[0]?{...L[0],tm:1}:null)}
+function mr_nx(){const n=mr_now(),L=mr_rmL().filter(x=>x.on&&(x.k!='w'||session()&&!wDone())&&(x.k!='f'||NOW==6)).flatMap(x=>x.k=='a'?mr_wat().map(t=>({...x,t})):[x]).filter(x=>x.t<1440&&!mr_quiet(x.t)).sort((a,b)=>a.t-b.t);return L.find(x=>x.t>n&&!mr_dn(x.k))||(L[0]?{...L[0],tm:1}:null)}
 const mr_rmS=()=>{if(mr_x().mute==mr_day())return'امروز ساکت';const n=mr_rmL().filter(x=>x.on).length,x=mr_nx();return n?`${fa(n)} تا روشنه${x?`، بعدی ${x.r[4].replace('؟','')} ${mr_hm(x.t)}`:''}`:'همه خاموشه'};
-const mr_sub=x=>({a:`هر ${mr_v('a')==60?'ساعت':fa(mr_v('a')/60)+' ساعت'}، از ۹ تا ۲۱`,w:`${fa(mr_v('w'))} دقیقه قبلش`,k:'سر نوبت بعدی',f:`جمعه‌ها، ${mr_hm(x.t)}`})[x.k]||mr_hm(x.t);
+const mr_sub=x=>({a:`هر ${mr_v('a')==60?'ساعت':fa(mr_v('a')/60)+' ساعت'}، از ۹ تا ۲۱`,w:`${fa(mr_v('w'))} دقیقه قبلش`,k:mr_sk()!=null?`نوبت بعدی، ${mr_hm(mr_sk())}`:'بعد از اولین ثبت، خودش حساب می‌کنه',f:`جمعه‌ها، ${mr_hm(x.t)}`})[x.k]||mr_hm(x.t);
 /* راه روز: هر یادآور یک تابلو کنار راه، از راست به چپ */
-function mr_road(an){const vw=$('#sc').clientWidth-32,A=360,B=1440,W=vw-28,X=m=>vw-14-(Math.min(B,Math.max(A,m))-A)/(B-A)*W,G=[],L=mr_rmL().filter(x=>x.on&&(x.k!='f'||NOW==6));let h='';
+function mr_road(an){const vw=$('#sc').clientWidth-32,A=360,B=1440,W=vw-28,X=m=>vw-14-(Math.min(B,Math.max(A,m))-A)/(B-A)*W,G=[],L=mr_rmL().filter(x=>x.on&&x.t<1440&&(x.k!='f'||NOW==6));let h='';
 L.forEach((x,i)=>{const px=X(x.t);let l=0;while(l<3&&G.some(g=>g[1]==l&&Math.abs(g[0]-px)<29))l++;G.push([px,l]);const y=[92,60,28,92][l];h+=`<g class="${an?'mr-pin':''}" style="--i:${i}"><path d="M${px} ${y}V140" stroke="#fff" stroke-opacity=".75" stroke-width="2.500"/><circle cx="${px}" cy="${y}" r="13.500" fill="${x.r[3]}"/>${mr_ico(x.r[1],px-8,y-8,16,'#0D1526',2.2)}</g>`});
 const n=X(mr_now());return`<svg class="mr-rd" viewBox="0 0 ${vw} 174" aria-hidden="true">${h}<path d="M${vw-14} 146H14" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 9"/><g class="mr-nw" style="--x:${n}px"><circle r="12" cy="146" fill="#D9E457" stroke="#0D1526" stroke-width="2.500"/>${mr_ico('walk',-8,138,16,'#0D1526',2.4)}</g></svg>`}
 PG.reminders={tab:4,draw(an){if(an){$('#mr-bn')?.remove();clearTimeout(mr_bt)}if(D.sw.bd_bed==null){D.sw.bd_bed=1;save()}const x=mr_x(),L=mr_rmL(),n=mr_nx(),mu=x.mute==mr_day(),k=D.t,ios=/iPhone|iPad/.test(navigator.userAgent);
@@ -168,8 +173,8 @@ function mr_bnX(){const e=$('#mr-bn');clearTimeout(mr_bt);if(!e)return;e.classLi
 function mr_test(){const x=mr_nx();mr_bn(x?x.k:'a',x?.t)}
 addEventListener('hashchange',()=>{$('#mr-bn')?.remove();clearTimeout(mr_bt)});
 /* تا اپ باز است واقعاً سر وقت خبر می‌دهد؛ در نمونه‌ی آزمایشی نه */
-let mr_sn=[],mr_lm=-1;const mr_dn=k=>k=='w'?wDone()||!session():k=='s'?D.day.hmS:k=='a'?D.day.w>=10:k=='f'?NOW!=6:D.day.done.includes(k);
-setInterval(()=>{if(LAB||!entered()||R=='live'||PG[R]?.nobar||$('#mr-bn'))return;const s=mr_sn.find(q=>q[1]<=Date.now());if(s){mr_sn=mr_sn.filter(q=>q!=s);return mr_dn(s[0])||mr_bn(s[0],ckMin(ckTz()))}const m=ckMin(ckTz());if(m==mr_lm)return;mr_lm=m;if(mr_quiet(m)||mr_x().mute==mr_day())return;const h=mr_rmL().find(q=>q.on&&q.k!='k'&&!mr_dn(q.k)&&(q.k=='a'?mr_wat().includes(m):q.t==m));if(h)mr_bn(h.k,m)},5000);
+let mr_sn=[],mr_lm=-1;const mr_dn=k=>k=='w'?wDone()||!session():k=='s'?D.day.hmS:k=='a'?D.day.w>=10:k=='f'?NOW!=6:k=='mood'?!!D.day.mood:k=='k'||k=='z'?false:D.day.done.includes(k);
+setInterval(()=>{if(LAB||!entered()||R=='live'||PG[R]?.nobar||$('#mr-bn'))return;const s=mr_sn.find(q=>q[1]<=Date.now());if(s){mr_sn=mr_sn.filter(q=>q!=s);return mr_dn(s[0])||mr_bn(s[0],ckMin(ckTz()))}const m=ckMin(ckTz());if(m==mr_lm)return;mr_lm=m;if(mr_quiet(m)||mr_x().mute==mr_day())return;const h=mr_rmL().find(q=>q.on&&!mr_dn(q.k)&&(q.k=='a'?mr_wat().includes(m):q.t==m));if(h)mr_bn(h.k,m)},5000);
 
 /* ---------- مربی: لحن، اختیار، مدل ---------- */
 const MR_EX=['باشه رفیق، زور نیست. بیا فقط ۱۰ دقیقه، بعدش هر چی تو گفتی.','۱۰ دقیقه. همین. لباس بپوش، شروع می‌کنیم.','اشکالی نداره. اگه موافقی، امروز فقط ۱۰ دقیقه‌ی سبک داشته باشیم.'];
@@ -196,7 +201,7 @@ const MR_EQ=[['bar','هالتر',`<path d="M3 34h58" ${MR_K}/><rect x="9" y="18"
 ['tread','تردمیل',`<g ${MR_K}><path d="M4 48 52 44" stroke="#0D1526" stroke-width="9"/><path d="M6 47.500 50 44" stroke="#8FCF9F" stroke-width="4"/><path d="M50 42 56 12M56 12H42" fill="none" stroke-width="4"/><rect x="50" y="5" width="11" height="10" rx="3" fill="#5BB7E7"/></g>`],
 ['bike','دوچرخه',`<g ${MR_K}><circle cx="18" cy="37" r="12.500" fill="#fff"/><circle cx="18" cy="37" r="4" fill="#E5684D"/><path d="M18 37 32 22 42 46M12 50h42M32 22l-3-8M44 46 48 10h-9" fill="none"/><path d="M22 13h14" stroke="#F2A33A" stroke-width="6"/></g>`]];
 const mr_eq=(k,s=64)=>`<svg width="${s}" height="${s*52/64}" viewBox="0 0 64 54" aria-hidden="true">${MR_EQ.find(e=>e[0]==k)[2]}</svg>`;
-const MR_PK={gym:['باشگاه','db','L'],home:['خونه','home','S'],trip:['سفر','plane','R']},MR_ND={'هالتر':'bar','دمبل':'dumb','دستگاه':'mach','سیم‌کش':'cable'};
+const MR_PK={gym:['باشگاه','db','L'],home:['خونه','home','S'],trip:['سفر','plane','R']},MR_ND={'هالتر':'bar','دمبل':'dumb','دستگاه':'mach','سیم‌کش':'cable','میله':'pull'};
 const mr_pls=()=>{const x=mr_x();if(!x.pl){x.pl=[{id:'gym',k:'gym',n:'باشگاه',eq:MR_EQ.map(e=>e[0])},{id:'home',k:'home',n:'خونه',eq:LAB&&!D.me.isNew?['dumb','band']:[]},{id:'trip',k:'trip',n:'سفر',eq:[]}]}const c=x.pl.find(p=>p.id==x.cur),h=D.me.place=='home';if(!c||(c.k!='gym')!=h)x.cur=x.pl.find(p=>(p.k!='gym')==h)?.id||x.pl[0].id;return x.pl};
 const mr_pl=()=>{const L=mr_pls();return L.find(p=>p.id==mr_x().cur)||L[0]};
 const mr_can=(id,p)=>{const n=MR_ND[EX[id].e];return(!n||p.eq.includes(n))&&(!['bench','incline'].includes(id)||p.eq.includes('bench'))},mr_mis=p=>{const s=session();return s&&!wDone()&&!going()?s.x.filter(e=>EX[e[0]]&&!mr_can(e[0],p)).length:0};
@@ -217,13 +222,14 @@ function mr_eqT(k){const p=mr_vw(),on=p.eq.includes(k);p.eq=on?p.eq.filter(e=>e!
 function mr_ck(k){(D.x_wx??={}).clock=k;save();snd.tick(6);ckSync(1);draw()}
 /* امروز کجام: تمرین همان روز با وسیله‌های آنجا جور می‌شود؛ اگر برگردد، برنامه‌ی اصلی هم برمی‌گردد */
 let mr_u=null;function mr_here(id){const x=mr_x(),p=mr_pls().find(q=>q.id==id),W=D.plan.week[NOW],bf=JSON.stringify([D.plan.week[NOW].s,D.plan.swap]);mr_u={cur:x.cur,place:D.me.place,base:x.base&&{...x.base},ch:0};
+const no=a=>AREA[a]?AREA[a][1]:[],bad=no(D.plan.bad),risk=new Set([...bad,...D.inj.filter(i=>!i.end).flatMap(i=>no(i.a))]),ok=k=>mr_can(k,p)&&!bad.includes(k);
 const set=()=>{x.cur=id;D.me.place=p.k=='gym'?'gym':'home'};let plan=null;
 if(W.s&&SES[W.s]&&!/^cy/.test(W.s)&&!wDone()&&!going()){let b=x.base;if(!b||b.d!=mr_day()||W.s!=b.ap)b={d:mr_day(),s:W.s,swap:{...D.plan.swap}};let s=b.s;const sw={...b.swap},used=new Set,all=SES[s].x.map(e=>e[0]);
 if(!p.eq.some(e=>['bar','dumb','mach','cable'].includes(e))&&all.some(k=>!mr_can(sw[k]||k,p)))s='hotel';
-if(s=='hotel'&&b.s!='hotel')for(const k in sw)delete sw[k];else{all.forEach(k=>{if(mr_can(sw[k]||k,p))used.add(sw[k]||k)});all.forEach(k=>{if(mr_can(sw[k]||k,p))return;const a=[...ALT[k]||[],'squat0','pushup','bridge','plank','lunge'].find(q=>mr_can(q,p)&&!used.has(q));if(a){sw[k]=a;used.add(a)}})}
+if(s=='hotel'&&b.s!='hotel')for(const k in sw)delete sw[k];else{all.forEach(k=>{if(ok(sw[k]||k))used.add(sw[k]||k)});all.forEach(k=>{if(ok(sw[k]||k))return;delete sw[k];const a=[...ALT[k]||[],'squat0','pushup','bridge','plank','lunge','tr_situp','tr_legr',...Object.keys(EX)].find(q=>EX[q]&&mr_can(q,p)&&!risk.has(q)&&!used.has(q));if(a){sw[k]=a;used.add(a)}})}
 plan={s,sw,b:{...b,ap:s}}}
 if(plan&&JSON.stringify([plan.s,plan.sw])!=bf){change(`تمرین امروز برای ${p.n} جور شد`,`حرکت‌ها رو با وسیله‌هایی که ${p.k=='trip'?'توی سفر':'اونجا'} داری عوض کردم.`,()=>{W.s=plan.s;D.plan.swap=plan.sw},'خودت');mr_u.ch=1}
-if(plan)x.base=plan.b;set();mr_pv='';save();pop();buzz(18);snd.set();draw();toast(mr_u.ch?'تمرین امروزت باهاش جور شد':`امروز: ${esc(p.n)}`,'mr_unh()')}
+if(plan)x.base=plan.b;set();mr_pv='';save();pop();buzz(18);snd.set();draw();toast(mr_u.ch?'تمرین امروزت جور شد':`امروز: ${esc(p.n)}`,'mr_unh()')}
 function mr_unh(){const u=mr_u;if(!u)return;mr_u=null;if(u.ch)unchange(1);const x=mr_x();x.cur=u.cur;x.base=u.base;D.me.place=u.place;save();$('#toast').classList.remove('on');snd.un();draw()}
 let mr_ak='gym';function mr_addS(){mr_ak='gym';sheet('یه جای تازه',`<div class="x-seg" id="mr-ak">${Object.entries(MR_PK).map(([k,v])=>`<button class="${k=='gym'?'on':''}" onclick="mr_ak='${k}';snd.tick(6);[...this.parentElement.children].forEach(e=>e.classList.toggle('on',e==this))">${v[0]}</button>`).join('')}</div><form onsubmit="mr_addP();return false" style="margin-top:12px"><input class="x-field" id="mr-pn" maxlength="18" aria-label="اسمش" placeholder="اسمش، مثلاً باشگاه محل کار" oninput="$('#mr-e').textContent=''"><p class="kt-er" id="mr-e" role="alert"></p><button type="button" class="cta" style="margin-top:12px" onclick="mr_addP()">اضافه کن</button></form><p class="k mr-p" style="margin-top:10px">بعدش با یه لمس بگو چه وسیله‌هایی داره.</p>`)}
 function mr_addP(){const n=$('#mr-pn').value.trim(),L=mr_pls();if(!n||L.some(p=>p.n==n)){$('#mr-e').textContent=n?'این اسم رو داری، یه اسم دیگه بذار.':'یه اسم کوتاه بنویس.';return snd.back()}keep();const id='p'+Date.now().toString(36);L.push({id,k:mr_ak,n,eq:mr_ak=='gym'?MR_EQ.map(e=>e[0]):[]});mr_pv=id;save();shut();snd.set();draw();$('.mr-chs').scrollLeft=-9999;toast('اضافه شد',1)}
